@@ -1,6 +1,10 @@
+from functools import lru_cache
 from langchain_huggingface import HuggingFaceEmbeddings
 
-def get_embeddings_model():
+
+@lru_cache(maxsize=1)
+def get_embeddings_model() -> HuggingFaceEmbeddings:
+    """Return a cached singleton instance of the embedding model."""
     return HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )
