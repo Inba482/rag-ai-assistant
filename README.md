@@ -1,355 +1,448 @@
+# RAG AI Assistant
+### AI-Powered Document Intelligence System
 
-# RAG AI Assistant 🚀
-(End-to-End Retrieval-Augmented Generation System)
+An intelligent document processing and question-answering application built using **Retrieval-Augmented Generation (RAG)**. The system enables users to upload PDF documents, retrieve relevant information, generate context-aware answers, summarize documents and analyze multiple documents using locally hosted Large Language Models (LLMs).
 
----
-
-## 📌 Project Overview
-
-The **RAG AI Assistant** is a full-stack, AI-powered document question-answering system built using **Retrieval-Augmented Generation (RAG)**.  
-Users can upload PDF documents and ask natural language questions. The system retrieves relevant document content using semantic search and generates accurate, context-aware answers using open-source Large Language Models (LLMs).
-
-This project is designed to be:
-- **100% free & open-source**
-- **Production-ready**
-- **Interview & resume worthy**
-- **Deployable using Docker**
+The application combines semantic search, vector databases and generative AI to provide responses grounded in uploaded document content, along with relevant source references.
 
 ---
 
-## 🎯 Objectives
+## Project Overview
 
-- Build a document-based AI assistant without paid APIs
-- Implement semantic search using embeddings
-- Store and retrieve vectors efficiently
-- Generate grounded answers using LLMs
-- Provide a clean frontend chat interface
-- Follow industry-level backend architecture
-- Support Dockerized deployment
+Traditional document reading and information retrieval can be time-consuming, particularly when working with lengthy technical documents and multiple PDF files.
 
----
+The RAG AI Assistant addresses this challenge by combining document processing, semantic retrieval and local LLM-based generation.
 
-## 🧠 Key Features
+Users can interact with their uploaded documents through a conversational interface, retrieve relevant information, compare documents and evaluate retrieval and answer quality.
 
-- 📄 PDF document upload
-- ✂️ Intelligent text chunking with overlap
-- 🔢 Embeddings using SentenceTransformers
-- 📦 FAISS vector database
-- 🤖 Free HuggingFace LLM (FLAN-T5)
-- 💬 Chat-based UI (React)
-- 🗄️ Chat history stored in SQLite
-- 🐳 Dockerized backend & frontend
-- 🌐 Nginx reverse proxy
-- 🆓 Fully free tech stack
+**Key Highlights**
+- Local LLM integration using Ollama.
+- Semantic document retrieval using FAISS.
+- Context-aware question answering.
+- Multi-document analysis.
+- Source-grounded responses.
+- Conversation management.
+- RAG evaluation and analytics.
 
 ---
 
-## 🏗️ System Architecture
+## Key Features
 
-### High-Level Architecture
+### 1. Multi-Document Intelligence
+- Upload and select multiple PDF documents.
+- Retrieve relevant information independently from each selected document.
+- Compare information across documents.
+- Generate structured comparisons covering similarities, differences and important findings.
 
+### 2. Grounded AI Responses and Source Verification
+- Generate answers using retrieved document content.
+- Display source references with document names and page numbers when available.
+- Show supporting passages for retrieved information.
+- Handle incomplete, missing or conflicting information.
+- Avoid generating unsupported answers when relevant document evidence is unavailable.
+
+### 3. Intelligent Document Summarization
+Supports three summarization modes:
+
+- **Quick Summary:** Provides a concise overview.
+- **Detailed Summary:** Generates a more comprehensive explanation.
+- **Section-wise Summary:** Organizes information according to document sections.
+
+Uses page-aware extraction and a map-reduce summarization approach to process longer documents.
+
+### 4. Contextual Follow-Up Questions
+- Generates suggested follow-up questions based on the current response.
+- Allows users to continue conversations without repeatedly entering related questions.
+- Provides clickable follow-up question suggestions.
+
+### 5. Conversation Context and Memory
+- Maintains recent conversational context.
+- Supports contextual questions and references to previous messages.
+- Uses conversation history to improve follow-up question retrieval.
+- Applies configurable conversation history limits to manage local model resources.
+
+### 6. Advanced Chat History and Conversation Management
+- Create and switch between conversations.
+- Search previous conversations.
+- Rename and delete conversations.
+- Export conversations as PDF or TXT.
+- Restore previous conversations and messages.
+- Maintain conversation ordering based on recent activity.
+
+### 7. RAG Evaluation and Answer Quality Analytics
+Provides an evaluation dashboard to assess retrieval and response performance.
+
+**Retrieval Metrics**
+- Precision@K
+- Recall@K
+- Mean Reciprocal Rank (MRR)
+
+**Answer and Grounding Metrics**
+- Token-overlap F1-based answer quality score.
+- Grounding classification:
+  - Supported
+  - Partially Supported
+  - Unsupported
+  - Correct Refusal
+- Response time measurement.
+
+Additional capabilities:
+- Create and manage evaluation questions.
+- Run evaluation datasets.
+- View individual evaluation results.
+- Analyze aggregate evaluation performance through dashboard visualizations.
+
+*Note: Answer-quality and grounding scores use heuristic-based methods. They are useful for evaluation but do not independently establish factual correctness.*
+
+---
+
+## System Architecture
+
+The application follows a Retrieval-Augmented Generation architecture.
+
+```text
+             USER
+               |
+               v
+       React Frontend
+               |
+               v
+         FastAPI Backend
+               |
+               v
+        PDF Processing
+               |
+               v
+       Text Extraction
+               |
+               v
+        Text Chunking
+               |
+               v
+     Sentence Transformers
+        (Embeddings)
+               |
+               v
+          FAISS Index
+               |
+               v
+       Semantic Retrieval
+               |
+               v
+      Relevant Documents
+               |
+               v
+       Context Formation
+               |
+               v
+       Ollama - Qwen2.5
+               |
+               v
+      Grounded AI Response
+               |
+               v
+       Source References
+               |
+               v
+          USER
 ```
-User (Browser)
-   ↓
-React Frontend
-   ↓
-Nginx Reverse Proxy
-   ↓
-FastAPI Backend
-   ↓
-RAG Pipeline
- ├─ Document Loader
- ├─ Text Chunker
- ├─ Embedding Model
- ├─ FAISS Vector Store
- └─ LLM Answer Generator
-```
+
+### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| React | User interface and document interaction |
+| FastAPI | Backend API and application logic |
+| LangChain | Document processing and RAG integration |
+| Sentence Transformers | Text embedding generation |
+| FAISS | Vector similarity search |
+| Ollama | Local LLM execution |
+| Qwen2.5-3B | Response generation |
+| SQLite | Persistent application and conversation data |
 
 ---
 
-### RAG Pipeline Flow
-
-```
-PDF Upload
- → Text Extraction
- → Chunking
- → Embedding Generation
- → FAISS Storage
-
-User Question
- → Query Embedding
- → Similarity Search (FAISS)
- → Context Retrieval
- → Prompt Construction
- → LLM Answer Generation
- → Chat History Storage
-```
-
----
-
-### Component Description
-
-#### Frontend (React + Vite)
-- Chat interface
-- PDF upload
-- Displays AI responses
-- Communicates with backend via REST APIs
-
-#### Backend (FastAPI)
-- REST API layer
-- Document ingestion
-- RAG orchestration
-- Chat history logging
-
-#### Vector Database (FAISS)
-- Stores semantic embeddings
-- Enables fast similarity search
-- Local & free
-
-#### LLM (HuggingFace)
-- FLAN-T5-base
-- Open-source
-- CPU compatible
-
-#### Database (SQLite)
-- Stores user questions & answers
-- Timestamped chat history
-
----
-
-## 🧰 Technology Stack
-
-### Backend
-- Python 3.10
-- FastAPI
-- LangChain
-- HuggingFace Transformers
-- SentenceTransformers
-- FAISS (CPU)
-- SQLite + SQLAlchemy
+## Technology Stack
 
 ### Frontend
-- React (Vite)
-- Tailwind CSS
-- Axios
+- React.js
+- Vite
+- JavaScript
+- CSS
 
-### DevOps
-- Docker
-- Docker Compose
-- Nginx
-- Git & GitHub
+### Backend
+- Python
+- FastAPI
+- LangChain
+- SQLite
+
+### AI and Machine Learning
+- Retrieval-Augmented Generation (RAG)
+- Ollama
+- Qwen2.5-3B
+- Sentence Transformers
+- all-MiniLM-L6-v2
+
+### Vector Database
+- FAISS (Facebook AI Similarity Search)
+
+### Development Tools
+- Visual Studio Code
+- Git
+- GitHub
+- npm
+- Pytest
 
 ---
 
-## 📂 Project Structure
+## Installation and Setup
 
+### Prerequisites
+
+Install the following tools before running the application:
+
+- Python
+- Node.js and npm
+- Ollama
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Inba482/rag-ai-assistant.git
+
+cd rag-ai-assistant
 ```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Create a Python virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Activate the virtual environment on Windows:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Install backend dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start the FastAPI server:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Backend API:
+
+```text
+http://127.0.0.1:8000
+```
+
+Interactive API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 3. Frontend Setup
+
+Open another terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Ensure the frontend environment configuration contains:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000/api
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Frontend application:
+
+```text
+http://localhost:5173
+```
+
+### 4. Local LLM Setup
+
+Install and start Ollama.
+
+Download the configured model:
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+Ensure Ollama is running locally before interacting with the application.
+
+The application uses Qwen2.5-3B for local response generation.
+
+---
+
+## Evaluation and Testing
+
+The project includes an automated testing suite for backend functionality and API operations.
+
+### Backend Testing
+
+Run:
+
+```bash
+pytest app/tests/test_api.py
+```
+
+### Frontend Build Verification
+
+Navigate to the frontend directory and run:
+
+```bash
+npm run build
+```
+
+### Evaluation Dashboard
+
+The evaluation module measures:
+- Retrieval relevance.
+- Retrieval ranking.
+- Answer similarity against reference answers.
+- Grounding classification.
+- Response execution time.
+
+These metrics provide measurable insights into the behavior of the RAG pipeline.
+
+**Evaluation limitation:** Precision, Recall and MRR depend on relevance labels. The answer-quality score uses token overlap, while grounding classification uses heuristic checks. These metrics should not be interpreted as a guarantee of factual accuracy.
+
+---
+
+## Data Storage
+
+The application uses local storage for persistent data.
+
+| Storage | Purpose |
+|---|---|
+| SQLite | Document records and conversation history |
+| FAISS | Vector embeddings and similarity search index |
+| PDF Storage | Uploaded document files |
+| Ollama | Local LLM execution |
+
+Uploaded documents, vector indexes and conversation records are maintained locally.
+
+---
+
+## Project Structure
+
+```text
 rag-ai-assistant/
+│
 ├── backend/
 │   ├── app/
 │   │   ├── api/
 │   │   ├── rag/
-│   │   ├── db/
-│   │   ├── core/
-│   │   └── models/
-│   └── Dockerfile
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── data/
+│   │   │   ├── documents/
+│   │   │   └── vector_store/
+│   │   ├── tests/
+│   │   └── main.py
+│   │
+│   ├── requirements.txt
+│   └── venv/
 │
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   ├── api/
-│   │   └── pages/
-│   └── Dockerfile
+│   │   ├── pages/
+│   │   └── ...
+│   │
+│   ├── public/
+│   ├── package.json
+│   └── vite.config.js
 │
-├── nginx/
-│   └── nginx.conf
-│
-├── docker-compose.yml
+├── .gitignore
 └── README.md
 ```
 
----
-
-## ⚙️ Setup Guide
-
-### Prerequisites
-- Python 3.10+ (3.10 recommended)
-- Node.js 18+
-- Docker & Docker Compose
-- Git
+*This is a conceptual overview of the project structure; individual filenames and folders may vary.*
 
 ---
 
-### Backend Setup (Local)
+## Applications and Use Cases
 
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-Backend runs at:
-```
-http://127.0.0.1:8000
-```
+- Research paper analysis.
+- Academic document understanding.
+- Technical documentation analysis.
+- Multi-document comparison.
+- Knowledge retrieval from PDF collections.
+- Conversational document assistance.
+- Document summarization.
 
 ---
 
-### Frontend Setup (Local)
+## Current Limitations
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Frontend runs at:
-```
-http://localhost:5173
-```
+- Response generation speed depends on local hardware and model configuration.
+- Large documents can require significant processing time during summarization.
+- Answer quality depends on document extraction, chunking and retrieval relevance.
+- Grounding and answer-quality metrics are heuristic-based rather than independent factual verification.
+- Conversation memory is limited to a configurable number of recent turns.
+- Page references may be unavailable for older documents without page metadata.
 
 ---
 
-### Docker Setup (Recommended)
+## Future Enhancements
 
-```bash
-docker compose --profile prod up --build
-```
-
-Application runs at:
-```
-http://localhost
-```
+- Improved retrieval using hybrid search and reranking.
+- Support for additional document formats.
+- Advanced evaluation using independent LLM-as-a-judge methods.
+- Improved response optimization for larger document collections.
+- Enhanced visualization of retrieval and evaluation performance.
+- Deployment for broader user access.
 
 ---
 
-## 📡 API Documentation
+## Project Information
 
-### Base URL
-```
-/api
-```
+**Project Name:** RAG AI Assistant – AI-Powered Document Intelligence System
 
----
+**Category:** Artificial Intelligence / Machine Learning / Full-Stack Development
 
-### Health Check
+**Core Concepts:** Retrieval-Augmented Generation, Natural Language Processing, Semantic Search, Vector Embeddings and Large Language Models.
 
-**GET** `/health`
-
-Response:
-```json
-{
-  "status": "healthy"
-}
-```
+**Repository:**  
+https://github.com/Inba482/rag-ai-assistant
 
 ---
 
-### Upload Document
+## Acknowledgements
 
-**POST** `/upload`
-
-Form Data:
-- `file` (PDF)
-
-Response:
-```json
-{
-  "filename": "sample.pdf",
-  "status": "Uploaded, chunked & indexed (40 chunks)"
-}
-```
+This project was developed as an exploration of Retrieval-Augmented Generation, local Large Language Models, semantic search and full-stack application development.
 
 ---
-
-### Chat with AI
-
-**POST** `/chat`
-
-Request:
-```json
-{
-  "question": "What is the objective of the document?"
-}
-```
-
-Response:
-```json
-{
-  "answer": "The document explains..."
-}
-```
-
----
-
-### Chat History
-
-**GET** `/history`
-
-Response:
-```json
-[
-  {
-    "id": 1,
-    "question": "...",
-    "answer": "...",
-    "created_at": "2025-01-01T10:30:00"
-  }
-]
-```
-
----
-
-## 🧪 Testing
-
-```bash
-pytest
-```
-
-Includes:
-- API health test
-- Input validation tests
-
----
-
-## 🚀 Deployment
-
-- Backend: Docker container
-- Frontend: Nginx static hosting
-- Reverse Proxy: Nginx
-- Fully containerized using Docker Compose
-
----
-
-## 🧠 Interview Explanation (Quick)
-
-> “I built an end-to-end RAG-based AI assistant using FastAPI and React.  
-Documents are embedded using SentenceTransformers, stored in FAISS, and retrieved semantically to generate grounded answers using a HuggingFace LLM.  
-The entire system is Dockerized with an Nginx reverse proxy and uses only free, open-source tools.”
-
----
-
-## 🔮 Future Enhancements
-
-- Multi-document support
-- Source citation in answers
-- Streaming responses
-- Authentication
-- PostgreSQL instead of SQLite
-- Kubernetes deployment
-
----
-
-## 📚 References
-
-- FastAPI Documentation
-- LangChain Documentation
-- HuggingFace Transformers
-- FAISS by Meta AI
-- Research papers on Retrieval-Augmented Generation
-
----
-
-© RAG AI Assistant Project
