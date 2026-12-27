@@ -6,6 +6,7 @@ __pycache__/
 # Data
 backend/app/data/vector_store/
 backend/app/data/documents/
+backend/app/data/*.db
 
 # Env
 .env
